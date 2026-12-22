@@ -18,37 +18,56 @@ class ClarificationManager:
             prompt = self._clarification_prompt.build_question_prompt(clarification_request.parameters)
             llm_response = self._llm_client.generate(prompt)
             if llm_response.success:
-                return llm_response.content
+                question = self._validate_question_response(llm_response.content)
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
+            return ClarificationResult(success=False, updated_parameters=None, question=None,
+                                       failure_reason=llm_response.failure_reason)
+
         elif clarification_request.failure_reason == ClarificationReason.MISSING_PARAMETERS:
             intent = clarification_request.parameters.get('intent')
             parameters = clarification_request.parameters['parameters']
             if intent == "send_message" and parameters.get('message') is None and parameters.get('chat') is None:
-                return f"Who do you want to send message into and what message would you like to send? "
+                question = f"Who do you want to send message into and what message would you like to send?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "send_message" and parameters.get('message') is None:
-                return f"What would you like to tell {parameters['chat']}?"
+                question = f"What would you like to tell {parameters['chat']}?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "send_message" and parameters.get('chat') is None:
-                return f"Who would you like to send the message to?"
+                question = f"Who would you like to send the message to?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "summarize_chat" and parameters.get('chat') is None:
-                return f"What chat  would you like to summarize?"
+                question = f"What chat  would you like to summarize?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None and parameters.get('chat') is None:
-                return f"What query will you like to extract and Which chat are you referring to?"
+                question = f"What query will you like to extract and Which chat are you referring to?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None:
-                return f"What query will you like to extract?"
+                question = f"What query will you like to extract?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
             elif intent == "extract_info" and parameters.get('chat') is None:
-                return f"Which chat are you referring to?"
+                question = f"Which chat are you referring to?"
+                return ClarificationResult(success=True, updated_parameters=None, question=question,
+                                           failure_reason=None)
 
     def interpret_response(self, transcript: str, clarification_request: ClarificationRequest) -> ClarificationResult:
         prompt = self._clarification_prompt.build_interpretation_prompt(clarification_request.parameters, transcript)
         llm_response = self._llm_client.generate(prompt)
         if llm_response.success:
             content = json.loads(llm_response.content)
-            content = self._validate_response(content)
+            content = self._validate_interpret_response(content)
             return ClarificationResult(success=True, updated_parameters=content, question=None, failure_reason=None)
         else:
             return ClarificationResult(success=False, updated_parameters=None, question=None,
                                 failure_reason=llm_response.failure_reason)
 
-    def _validate_response(self, response: dict):
+    def _validate_interpret_response(self, response: dict):
         if not isinstance(response, dict):
             raise InvalidClarificationResponse('Response must be a dictionary.')
         if not isinstance(response['parameters'], dict):
@@ -59,4 +78,8 @@ class ClarificationManager:
             raise InvalidClarificationResponse('Missing Parameter Field.')
         if not isinstance(response['intent'], str) and not response['intent'] is None:
             raise InvalidClarificationResponse('Intent must be a string and None')
+        return response
+    def _validate_question_response(self, response: str):
+        if not isinstance(response, str):
+            raise InvalidClarificationResponse('Question must be a string')
         return response
