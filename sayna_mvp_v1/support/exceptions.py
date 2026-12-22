@@ -5,8 +5,12 @@ class ConfigurationError(Exception):
     pass
 
 class InvalidIntentResponse(Exception):
+
     pass
 
 
 class InvalidProcessResult(Exception):
+    pass
+
+class InvalidClarificationResponse(Exception):
     pass

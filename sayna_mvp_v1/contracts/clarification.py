@@ -6,6 +6,7 @@ from sayna_mvp_v1.support.errors_translator import ClarificationReason
 class ClarificationResult:
     success: bool
     updated_parameters: dict[str, Any] | None
+    question: str | None
     failure_reason: Exception | None
 
 

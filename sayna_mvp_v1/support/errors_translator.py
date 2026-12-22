@@ -71,4 +71,4 @@ class ClarificationReason(Enum):
     MISSING_INTENT = auto()
     MISSING_PARAMETERS = auto()
     MULTIPLE_CHATS_FOUND = auto()
-    UNAMBIGOUS_REQUEST = auto()
+    AMBIGUOUS_REQUEST = auto()
