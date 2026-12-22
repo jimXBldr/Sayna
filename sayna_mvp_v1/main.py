@@ -32,7 +32,7 @@ if __name__ == '__main__':
         automation = WhatsappAutomationManager(page)
         whatsapp_action_manger = WhatsappActionManager(automation=automation)
 
-        messages = whatsapp_action_manger.get_content('Moyo')
+        messages = whatsapp_action_manger.get_content('Paul')
         print('\n---Message Result---')
         print(messages)
 
@@ -40,7 +40,7 @@ if __name__ == '__main__':
         print('\n---Processed result for summarizing chat---')
         print(summarized_chat)
 
-        extracted_info = content_processor.extract_info(messages.data, query='Why did Moyo apologized')
+        extracted_info = content_processor.extract_info(messages.data, query='Is paul in his room?')
         print('\n---Processed result for extracting info---')
         print(extracted_info)
 

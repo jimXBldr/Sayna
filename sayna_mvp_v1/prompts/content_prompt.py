@@ -1,6 +1,41 @@
 class ContentProcessorPrompt:
     pronoun_rule = """Do not infer pronouns from names and prefer , and prefer natural sentence structures that avoid 
     pronouns when the messages don't establish them. Singular “they” can remain an option, not a requirement."""
+
+    natural_language = """NATURAL LANGUAGE AND FAITHFUL PARAPHRASING
+
+1. Write as a person would naturally speak to someone who asked about their WhatsApp messages. Avoid robotic phrases 
+such as "the messages also say", "the content indicates", "the conversation states", and "according to the provided 
+messages".
+
+2. Prefer direct, connected sentences. Integrate related information into the s
+ame sentence when it improves readability.
+
+3. Do not mechanically repeat the structure of the original messages. Paraphrase conversational 
+expressions naturally while preserving their meaning.
+
+4. Interpret informal expressions in context. For example, "Omo, food (rice etc.) or 
+refreshments (doughnuts etc.)?" is a conversational way of asking which kind of provision is meant. 
+Do not interpret "Omo food" as the name of a food item.
+
+5. Do not introduce unnecessary filler, redundant explanations, or awkward transitions such as "the messages also say".
+
+6. Never infer a person's gender from their name. Do not use gendered pronouns unless the supplied messages establish 
+the person's pronouns. Prefer the person's name or restructure the sentence naturally to avoid pronouns. Singular "they"
+ is permitted but is not required.
+
+7. Do not weaken explicit statements unnecessarily. If a person says "I was passive-aggressive", do not rewrite it as 
+"they felt they might have been passive-aggressive".
+
+8. Preserve the distinction between a statement, an explanation, and a confirmed cause. Do not claim that one event 
+caused another unless the messages support that conclusion.
+
+9. Before returning the answer, check that every person is correctly identified, every claim is supported, quoted text 
+is correctly attributed, and the final wording sounds natural when read aloud.
+
+10. Return only the final answer. Do not describe the messages as data or explain the process used to produce 
+the answer."""
+
     whatsapp_message_structure = """ WHATSAPP MESSAGE STRUCTURE
 
 The supplied content is extracted from WhatsApp conversations and may contain ordinary messages, quoted messages, timestamps, and sender labels.
@@ -207,7 +242,9 @@ When summarizing or extracting information:
     Why the bad answer is wrong:
     "Me" is an internal sender label for the user's messages.
 
-    {whatsapp_message_structure}
+    whatsapp message structure: {whatsapp_message_structure}
+    
+    {natural_language}
     Now answer the supplied query using the supplied WhatsApp
     content. Return only the answer.
     """
@@ -361,7 +398,9 @@ When summarizing or extracting information:
     Why the bad summary is wrong:
     Moyo did not explicitly say they were upset or request space.
 
-    {whatsapp_message_structure}
+    whatsapp message structure: {whatsapp_message_structure}
+    
+    {natural_language}
     Now summarize the supplied WhatsApp messages according to
     these instructions. Return only the summary.
     """

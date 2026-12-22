@@ -1,6 +1,6 @@
 # support/errors_translators.py
 
-from enum import Enum
+from enum import Enum, auto
 from groq import (AuthenticationError, BadRequestError,
                   RateLimitError, APITimeoutError,
                   InternalServerError, PermissionDeniedError,
@@ -65,3 +65,10 @@ class WhatsappFailureReason(Enum):
     ACTION_FAILED = "action_failed"
     MULTIPLE_EXACT_CHATS_FOUND = "multiple_exact_chats_found"
 
+
+# Clarification Reason
+class ClarificationReason(Enum):
+    MISSING_INTENT = auto()
+    MISSING_PARAMETERS = auto()
+    MULTIPLE_CHATS_FOUND = auto()
+    UNAMBIGOUS_REQUEST = auto()
