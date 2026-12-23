@@ -24,7 +24,7 @@ class ClarificationManager:
                     question = self._validate_question_response(llm_response.content)
                     return ClarificationResult(success=True, updated_parameters=None, question=question,
                                                failure_reason=None)
-                except (InvalidClarificationResponse, json.JSONDecodeError) as e:
+                except InvalidClarificationResponse as e:
                     return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
                 except Exception as e:
                     return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
@@ -82,12 +82,12 @@ class ClarificationManager:
     def _validate_interpret_response(self, response: dict):
         if not isinstance(response, dict):
             raise InvalidClarificationResponse('Response must be a dictionary.')
-        if not isinstance(response['parameters'], dict):
-            raise InvalidClarificationResponse('Parameters in the Response must be a dictionary')
-        if "intent" not in response:
-            raise InvalidClarificationResponse('Missing Intent Field.')
         if "parameters" not in response:
             raise InvalidClarificationResponse('Missing Parameter Field.')
+        if "intent" not in response:
+            raise InvalidClarificationResponse('Missing Intent Field.')
+        if not isinstance(response['parameters'], dict):
+            raise InvalidClarificationResponse('Parameters in the Response must be a dictionary')
         if not isinstance(response['intent'], str) and not response['intent'] is None:
             raise InvalidClarificationResponse('Intent must be a string and None')
         return response
