@@ -35,7 +35,7 @@ class ClarificationManager:
             intent = clarification_request.parameters.get('intent')
             parameters = clarification_request.parameters['parameters']
             if intent == "send_message" and parameters.get('message') is None and parameters.get('chat') is None:
-                question = f"Who do you want to send message into and what message would you like to send?"
+                question = f"Who would you like to send the message to and what message would you like to send?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "send_message" and parameters.get('message') is None:
@@ -51,11 +51,11 @@ class ClarificationManager:
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None and parameters.get('chat') is None:
-                question = f"What query will you like to extract and Which chat are you referring to?"
+                question = f"What information would you like me to look for and which chat are you referring to?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None:
-                question = f"What query will you like to extract?"
+                question = f"What information would you like me to look for?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('chat') is None:
@@ -94,5 +94,7 @@ class ClarificationManager:
 
     def _validate_question_response(self, response: str):
         if not isinstance(response, str):
-            raise InvalidClarificationResponse('Question must be a string')
+            raise InvalidClarificationResponse('Question must be a string.')
+        if len(response) == 0:
+            raise InvalidClarificationResponse('Question string must not be empty.')
         return response
