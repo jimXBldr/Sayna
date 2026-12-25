@@ -17,25 +17,29 @@ class ClarificationManager:
             return ClarificationResult(success=True, updated_parameters=None, question=question, failure_reason=None)
         elif (clarification_request.failure_reason == ClarificationReason.MISSING_INTENT or
               clarification_request.failure_reason == ClarificationReason.AMBIGUOUS_REQUEST):
-            prompt = self._clarification_prompt.build_question_prompt(clarification_request.parameters)
-            llm_response = self._llm_client.generate(prompt)
-            if llm_response.success:
-                try:
+            try:
+                prompt = self._clarification_prompt.build_question_prompt(clarification_request.parameters)
+                llm_response = self._llm_client.generate(prompt)
+                if llm_response.success:
                     question = self._validate_question_response(llm_response.content)
                     return ClarificationResult(success=True, updated_parameters=None, question=question,
                                                failure_reason=None)
-                except InvalidClarificationResponse as e:
-                    return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
-                except Exception as e:
-                    return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
-            return ClarificationResult(success=False, updated_parameters=None, question=None,
-                                       failure_reason=llm_response.failure_reason)
+                return ClarificationResult(success=False, updated_parameters=None, question=None,
+                                           failure_reason=llm_response.failure_reason)
+            except (InvalidClarificationResponse, json.JSONDecodeError) as e:
+                return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
+            except Exception as e:
+                return ClarificationResult(success=False, updated_parameters=None, question=None, failure_reason=e)
 
         elif clarification_request.failure_reason == ClarificationReason.MISSING_PARAMETERS:
-            intent = clarification_request.parameters.get('intent')
-            parameters = clarification_request.parameters['parameters']
+            try:
+                intent = clarification_request.parameters.get('intent')
+                parameters = clarification_request.parameters['parameters']
+            except Exception as e:
+                return ClarificationResult(success=False, updated_parameters=None, question=None,
+                                           failure_reason=e)
             if intent == "send_message" and parameters.get('message') is None and parameters.get('chat') is None:
-                question = f"Who would you like to send the message to and what message would you like to send?"
+                question = f"Who do you want to send message into and what message would you like to send?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "send_message" and parameters.get('message') is None:
@@ -51,17 +55,18 @@ class ClarificationManager:
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None and parameters.get('chat') is None:
-                question = f"What information would you like me to look for and which chat are you referring to?"
+                question = f"What query will you like to extract and Which chat are you referring to?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('query') is None:
-                question = f"What information would you like me to look for?"
+                question = f"What query will you like to extract?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
             elif intent == "extract_info" and parameters.get('chat') is None:
                 question = f"Which chat are you referring to?"
                 return ClarificationResult(success=True, updated_parameters=None, question=question,
                                            failure_reason=None)
+
 
     def interpret_response(self, transcript: str, clarification_request: ClarificationRequest) -> ClarificationResult:
         prompt = self._clarification_prompt.build_interpretation_prompt(clarification_request.parameters, transcript)
@@ -82,19 +87,19 @@ class ClarificationManager:
     def _validate_interpret_response(self, response: dict):
         if not isinstance(response, dict):
             raise InvalidClarificationResponse('Response must be a dictionary.')
-        if "parameters" not in response:
-            raise InvalidClarificationResponse('Missing Parameter Field.')
-        if "intent" not in response:
-            raise InvalidClarificationResponse('Missing Intent Field.')
         if not isinstance(response['parameters'], dict):
             raise InvalidClarificationResponse('Parameters in the Response must be a dictionary')
+        if "intent" not in response:
+            raise InvalidClarificationResponse('Missing Intent Field.')
+        if "parameters" not in response:
+            raise InvalidClarificationResponse('Missing Parameter Field.')
         if not isinstance(response['intent'], str) and not response['intent'] is None:
             raise InvalidClarificationResponse('Intent must be a string and None')
         return response
 
     def _validate_question_response(self, response: str):
         if not isinstance(response, str):
-            raise InvalidClarificationResponse('Question must be a string.')
-        if len(response) == 0:
-            raise InvalidClarificationResponse('Question string must not be empty.')
+            raise InvalidClarificationResponse('Question must be a string')
+        if not response.strip():
+            raise InvalidClarificationResponse('Ques')
         return response
