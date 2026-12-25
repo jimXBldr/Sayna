@@ -30,6 +30,7 @@ class ClarificationPrompt:
     1. You must only return a dictionary like the one provided with the updated parameters
     2. You must not change or modify the already provided parameters by any chance you must leave it as it is and only provide the content of the parameter missing.
     """
+
     def build_clarification_question_prompt(self, parameters: dict[str, Any]):
         prompt = [{
             "role": "system",
@@ -39,6 +40,14 @@ class ClarificationPrompt:
                 "role": "user",
                 "content": parameters
             }
-]
+        ]
+        return prompt
+
     def build_clarifcation_interpretation_prompt(self, parameters: dict[str, Any], transcript: str):
-        pass
+        prompt = [
+            {"role": "system",
+             "content": self.SYSTEM_INTERPRETATION_PROMPT},
+            {"role": "user",
+             "content": f"Here is the transcript {transcript}, and here are the parameters {parameters}"}
+        ]
+        return prompt
